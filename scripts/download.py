@@ -1,74 +1,49 @@
+import os
 from pathlib import Path
+from domain.enums import ChessPlatform
+from common.utils import Utils
+from common.logger import Logger
+from platforms.chess_com_client import ChessComClient
+from platforms.base import ChessClient
 
-import requests
-import logging
 import argparse
+
+import logging
 
 logger = logging.getLogger(__name__)
 
-from enum import StrEnum
+CLIENTS: dict[ChessPlatform, type[ChessClient]] = {
+    ChessPlatform.ChessCom: ChessComClient,
+}
 
-class ChessPlatform(StrEnum):
-    ChessCom = "chess.com"
-    Lichess = "lichess"
-
+# Download Class
 class Download:
 
-    def get_json(self, url):
-        response = requests.get(url, headers={"User-Agent": "Tool"})
+    def select_client(self, platform: ChessPlatform) -> ChessClient:
+        if platform not in CLIENTS:
+            raise ValueError(f"Plataforma no soportada: {platform}")
+        return CLIENTS[platform]()
 
-        if response.status_code == 200:
-            return response.json()
+    def exec(self, player_name, platform, path):
+        logger.debug("Verifying Path...")
+        player_path = Path(os.path.join(path, player_name))
+        player_path.mkdir(parents=True, exist_ok=True)
 
-        print(f"Could not download [{url}], code {response.status_code}")
-        return None
+        client = self.select_client(platform);
+        games = client.download(player_name)
+        logger.info(f"{len(games)} games downloaded to [{player_path}]")
 
-
-    def exec(self, player_name, plattform, path):
-        logger.debug('Downloading archives...')
-        print("Downloading archives...")
-
-        match plattform:
-            case ChessPlatform.ChessCom:
-                url = f"https://api.chess.com/pub/player/{player_name}/games/archives";
-            case ChessPlatform.Lichess:
-                url = f"https://api.chess.com/pub/player/{player_name}/games/archives";
-            case _:
-                logger.error('Invalid Plattform')
-                return
-
-        json = self.get_json(url)
-
-        if json:
-            logger.debug("Archives downloaded successfully")
-            logger.debug("Downloading games...")
-
-            urls = json["archives"]
-            games = []
-
-            for url in urls:
-                json = self.get_json(url)
-
-                if json:
-                    games.extend(json["games"])
-
-            pgns = [game["pgn"] for game in games if "pgn" in game]
-
-            path.mkdir(parents=True, exist_ok=True)
-            file_path = path / f"{player_name}.pgn"
-
+        for uuid, pgn in games.items():
+            file_path = player_path / f"{uuid}.pgn"
             with open(file_path, "w", encoding="utf-8") as f:
-                f.write("\n\n".join(pgns))
-
-            logger.info(f"{len(pgns)} games downloaded to [{file_path}]")
+                f.write(pgn)
 
 
 # Default Download Path (Relative)
 DOWNLOAD_PATH = Path(__file__).resolve().parent.parent / "downloads"
 
 if __name__ == "__main__":
-    # Logging Configuration
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s - %(message)s")
+    Logger.setup()
     # Argument Parser
     parser = argparse.ArgumentParser(description="Descarga las partidas de un jugador de Chess.com")
     parser.add_argument("player", help="Usuario")

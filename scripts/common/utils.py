@@ -1,3 +1,4 @@
+from datetime import datetime, UTC
 import requests
 import logging
 
@@ -13,3 +14,8 @@ class Utils:
 
         print(f"Could not download [{url}], code {response.status_code}")
         return None
+
+
+    @staticmethod
+    def get_datetime(date):
+        return datetime.fromtimestamp(date, tz=UTC)

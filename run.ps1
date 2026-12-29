@@ -1,5 +1,2 @@
-$python = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
-if (-not (Test-Path $python)) { $python = "python" }
-
-& $python (Join-Path $PSScriptRoot "scripts\download.py") @args
+uv run --project $PSScriptRoot (Join-Path $PSScriptRoot "scripts\download.py") @args
 exit $LASTEXITCODE

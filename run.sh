@@ -1,2 +1,2 @@
 # Execute
-python ./scripts/download.py Okypoky
+uv run ./scripts/download.py Okypoky

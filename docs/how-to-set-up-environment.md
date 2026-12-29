@@ -51,7 +51,7 @@ Hazlo en un solo equipo. El otro recibirá el resultado por Git.
 3. Añade las dependencias. `ruff` va con `--dev` porque solo se usa al desarrollar, como un `scope` de Maven:
 
     ```powershell
-    uv add requests
+    uv add requests chess
     uv add --dev ruff
     ```
 
