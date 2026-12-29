@@ -16,9 +16,9 @@ Analisis de partidas de Ajedrez de plataformas online (Chess.com, etc.)
 
 ### Preparación
 
-```pip install -r requirements.txt```
+El entorno se prepara con `uv`. Sigue la guía [Cómo preparar el entorno](docs/how-to-set-up-environment.md).
 
 
 ### Descargar Partidas
 
-```python .\scripts\download.py {player-name}```
+```uv run scripts/download.py {player-name}```
